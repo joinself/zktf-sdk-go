@@ -67,6 +67,7 @@ func testAccount(t *testing.T, name string) (*account.Account, chan *message.Mes
 		Network:         networkFromEnv(),
 		RPCEndpoint:     envOr("ZKTF_RPC", "https://rpc.preview.joinself.com/"),
 		ObjectEndpoint:  envOr("ZKTF_OBJECT", "https://object.preview.joinself.com/"),
+		BlobEndpoint:    envOr("ZKTF_BLOB", "https://blob.preview.joinself.com/"),
 		MessageEndpoint: envOr("ZKTF_MESSAGE", "wss://message.preview.joinself.com/"),
 	}
 
@@ -351,7 +352,7 @@ func TestIntegrationValidAuthenticationFor(t *testing.T) {
 
 	registry := credential.NewTrustedIssuerRegistry()
 	registry.AddIssuer(holder)
-	if err := registry.GrantAuthority(holder, "LivenessAndFacialComparisonCredential", time.Unix(0, 0), time.Time{}); err != nil {
+	if err := registry.GrantAuthority(holder, "LivenessAndFacialComparisonCredential", nil, time.Unix(0, 0), time.Time{}); err != nil {
 		t.Fatalf("GrantAuthority: %v", err)
 	}
 

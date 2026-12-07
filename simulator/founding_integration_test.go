@@ -96,7 +96,7 @@ func found(t *testing.T) *founding {
 	registry := credential.NewTrustedIssuerRegistry()
 	registry.AddIssuer(anchor.Issuer())
 	for _, kind := range []string{"BiometricAnchorCredential", "LivenessAndFacialComparisonCredential"} {
-		if err := registry.GrantAuthority(anchor.Issuer(), kind, time.Now().Add(-time.Hour), time.Time{}); err != nil {
+		if err := registry.GrantAuthority(anchor.Issuer(), kind, nil, time.Now().Add(-time.Hour), time.Time{}); err != nil {
 			t.Fatalf("grant authority: %v", err)
 		}
 	}

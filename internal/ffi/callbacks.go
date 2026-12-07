@@ -40,6 +40,7 @@ static zktf_account_config *zktf_account_config_new(
 	enum zktf_account_target target,
 	char *rpc_endpoint,
 	char *object_endpoint,
+	char *blob_endpoint,
 	char *messaging_endpoint,
 	char *storage_path,
 	uint8_t *encryption_key_buf,
@@ -57,6 +58,7 @@ static zktf_account_config *zktf_account_config_new(
 	c->target = target;
 	c->rpc_endpoint = rpc_endpoint;
 	c->object_endpoint = object_endpoint;
+	c->blob_endpoint = blob_endpoint;
 	c->messaging_endpoint = messaging_endpoint;
 	c->storage_path = storage_path;
 	c->encryption_key_buf = encryption_key_buf;
@@ -136,7 +138,7 @@ func dispatch(userData unsafe.Pointer) AccountCallbacks {
 
 func newAccountConfig(
 	network Network,
-	rpc, object, messaging, storage *C.char,
+	rpc, object, blob, messaging, storage *C.char,
 	keyBuf *C.uint8_t, keyLen C.size_t,
 	logLevel LogLevel,
 	disableProcessHardening bool,
@@ -146,7 +148,7 @@ func newAccountConfig(
 ) *C.zktf_account_config {
 	return C.zktf_account_config_new(
 		C.enum_zktf_account_target(network),
-		rpc, object, messaging, storage,
+		rpc, object, blob, messaging, storage,
 		keyBuf, keyLen,
 		C.enum_zktf_log_level(logLevel),
 		C.bool(disableProcessHardening),

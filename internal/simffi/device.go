@@ -127,14 +127,16 @@ func NewDevice(network *Network, logLevel uint32) *Device {
 // backend at the given endpoints. The device always uses test trust anchors.
 // Returns nil on invalid (non-UTF-8) endpoints. logLevel selects the native log
 // verbosity for this device's account.
-func DeviceAttach(rpcEndpoint, objectEndpoint, messagingEndpoint string, logLevel uint32) *Device {
+func DeviceAttach(rpcEndpoint, objectEndpoint, blobEndpoint, messagingEndpoint string, logLevel uint32) *Device {
 	rpc := C.CString(rpcEndpoint)
 	object := C.CString(objectEndpoint)
+	blob := C.CString(blobEndpoint)
 	messaging := C.CString(messagingEndpoint)
 	defer free(unsafe.Pointer(rpc))
 	defer free(unsafe.Pointer(object))
+	defer free(unsafe.Pointer(blob))
 	defer free(unsafe.Pointer(messaging))
-	return newDevice(C.zktf_sim_device_attach(rpc, object, messaging, C.uint32_t(logLevel)))
+	return newDevice(C.zktf_sim_device_attach(rpc, object, blob, messaging, C.uint32_t(logLevel)))
 }
 
 // Expect registers an auto-response rule. requestID is used only for

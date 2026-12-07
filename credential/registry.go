@@ -57,13 +57,21 @@ func (r *TrustedIssuerRegistry) RemoveIssuer(issuer *identity.Address) bool {
 
 // GrantAuthority grants the issuer authority over a credential type from
 // granted until revoked (a zero revoked means no end).
-func (r *TrustedIssuerRegistry) GrantAuthority(issuer *identity.Address, credentialType string, granted, revoked time.Time) error {
+func (r *TrustedIssuerRegistry) GrantAuthority(issuer *identity.Address, credentialType string, subjects []*identity.Address, granted, revoked time.Time) error {
 	var revokedUnix int64
 	if !revoked.IsZero() {
 		revokedUnix = revoked.Unix()
 	}
 
-	return r.h.AuthorityGrant(ffi.DIDAddressOf(issuer), credentialType, granted.Unix(), revokedUnix)
+	var subjectAddresses []*ffi.DIDAddress
+	if subjects != nil {
+		subjectAddresses = make([]*ffi.DIDAddress, len(subjects))
+		for i, s := range subjects {
+			subjectAddresses[i] = ffi.DIDAddressOf(s)
+		}
+	}
+
+	return r.h.AuthorityGrant(ffi.DIDAddressOf(issuer), credentialType, subjectAddresses, granted.Unix(), revokedUnix)
 }
 
 // RevokeAuthority marks the issuer's authority over a credential type revoked
@@ -79,8 +87,8 @@ func (r *TrustedIssuerRegistry) AuthorityFor(issuer *identity.Address) ([]string
 
 // AuthorityAt reports whether the issuer was authorized for the credential type
 // at the given time.
-func (r *TrustedIssuerRegistry) AuthorityAt(issuer *identity.Address, credentialType string, issued time.Time) bool {
-	return r.h.AuthorityAt(ffi.DIDAddressOf(issuer), credentialType, issued.Unix())
+func (r *TrustedIssuerRegistry) AuthorityAt(issuer, subject *identity.Address, credentialType string, issued time.Time) bool {
+	return r.h.AuthorityAt(ffi.DIDAddressOf(issuer), ffi.DIDAddressOf(subject), credentialType, issued.Unix())
 }
 
 // Issuers returns all issuers in the registry.
