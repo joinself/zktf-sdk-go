@@ -48,6 +48,8 @@ func (n *Network) RPCEndpoint() string { return n.h.RPCEndpoint() }
 // ObjectEndpoint returns the object storage endpoint URL.
 func (n *Network) ObjectEndpoint() string { return n.h.ObjectEndpoint() }
 
+func (n *Network) BlobEndpoint() string { return n.h.BlobEndpoint() }
+
 // MessagingEndpoint returns the websocket messaging endpoint URL.
 func (n *Network) MessagingEndpoint() string { return n.h.MessagingEndpoint() }
 

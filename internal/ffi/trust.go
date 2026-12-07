@@ -73,18 +73,27 @@ func (r *TrustedIssuerRegistry) IssuerRemove(issuer *DIDAddress) bool {
 
 // AuthorityGrant grants the issuer authority over a credential type from a
 // time, optionally bounded by a revocation time (pass 0 for no revocation).
-func (r *TrustedIssuerRegistry) AuthorityGrant(issuer *DIDAddress, credentialType string, grantedUnix int64, revokedUnix int64) error {
+func (r *TrustedIssuerRegistry) AuthorityGrant(issuer *DIDAddress, credentialType string, subjects []*DIDAddress, grantedUnix int64, revokedUnix int64) error {
 	defer runtime.KeepAlive(r)
 	defer runtime.KeepAlive(issuer)
+	defer runtime.KeepAlive(subjects)
 	cType := cstring(credentialType)
 	defer free(unsafe.Pointer(cType))
+	var subjectsArg *C.zktf_collection_did_address
+	if subjects != nil {
+		subjectsArg = C.zktf_collection_did_address_init()
+		defer C.zktf_collection_did_address_destroy(subjectsArg)
+		for _, s := range subjects {
+			C.zktf_collection_did_address_append(subjectsArg, s.ptr)
+		}
+	}
 	var revokedArg *C.int64_t
 	rev := C.int64_t(revokedUnix)
 	if revokedUnix != 0 {
 		revokedArg = &rev
 	}
 	return status(C.zktf_trusted_issuer_registry_authority_grant(
-		r.ptr, issuer.ptr, cType, C.int64_t(grantedUnix), revokedArg,
+		r.ptr, issuer.ptr, cType, subjectsArg, C.int64_t(grantedUnix), revokedArg,
 	))
 }
 
@@ -123,13 +132,14 @@ func (r *TrustedIssuerRegistry) AuthorityFor(issuer *DIDAddress) ([]string, erro
 
 // AuthorityAt reports whether the issuer was authorized for the credential
 // type at the given timestamp.
-func (r *TrustedIssuerRegistry) AuthorityAt(issuer *DIDAddress, credentialType string, issuedUnix int64) bool {
+func (r *TrustedIssuerRegistry) AuthorityAt(issuer, subject *DIDAddress, credentialType string, issuedUnix int64) bool {
 	defer runtime.KeepAlive(r)
 	defer runtime.KeepAlive(issuer)
+	defer runtime.KeepAlive(subject)
 	cType := cstring(credentialType)
 	defer free(unsafe.Pointer(cType))
 	return bool(C.zktf_trusted_issuer_registry_authority_at(
-		r.ptr, issuer.ptr, cType, C.int64_t(issuedUnix),
+		r.ptr, issuer.ptr, subject.ptr, cType, C.int64_t(issuedUnix),
 	))
 }
 

@@ -44,6 +44,7 @@ type Target struct {
 	Network         Network
 	RPCEndpoint     string
 	ObjectEndpoint  string
+	BlobEndpoint    string
 	MessageEndpoint string
 }
 
@@ -53,12 +54,14 @@ var (
 		Network:         NetworkProduction,
 		RPCEndpoint:     "https://rpc.joinself.com/",
 		ObjectEndpoint:  "https://object.joinself.com/",
+		BlobEndpoint:    "https://blob.joinself.com/",
 		MessageEndpoint: "wss://message.joinself.com/",
 	}
 	TargetSandbox = &Target{
 		Network:         NetworkSandbox,
 		RPCEndpoint:     "https://rpc.sandbox.joinself.com/",
 		ObjectEndpoint:  "https://object.sandbox.joinself.com/",
+		BlobEndpoint:    "https://blob.sandbox.joinself.com/",
 		MessageEndpoint: "wss://message.sandbox.joinself.com/",
 	}
 )
@@ -207,6 +210,7 @@ func New(cfg Config, cb Callbacks) (*Account, error) {
 		Network:         ffi.Network(target.Network),
 		RPCEndpoint:     target.RPCEndpoint,
 		ObjectEndpoint:  target.ObjectEndpoint,
+		BlobEndpoint:    target.BlobEndpoint,
 		MessageEndpoint: target.MessageEndpoint,
 		StoragePath:     storage,
 		EncryptionKey:   key,

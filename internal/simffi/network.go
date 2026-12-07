@@ -65,6 +65,16 @@ func (n *Network) ObjectEndpoint() string {
 	return C.GoString((*C.char)(buf))
 }
 
+func (n *Network) BlobEndpoint() string {
+	defer runtime.KeepAlive(n)
+	buf := C.malloc(endpointBufLen)
+	defer C.free(buf)
+	if status(C.zktf_sim_network_blob_endpoint(n.ptr, (*C.uint8_t)(buf), endpointBufLen)) != nil {
+		return ""
+	}
+	return C.GoString((*C.char)(buf))
+}
+
 func (n *Network) MessagingEndpoint() string {
 	defer runtime.KeepAlive(n)
 	buf := C.malloc(endpointBufLen)

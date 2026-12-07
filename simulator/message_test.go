@@ -26,6 +26,7 @@ func simulatedAccount(t *testing.T, network *simulator.Network, name string) (*a
 			Network:         account.NetworkDevelopment,
 			RPCEndpoint:     network.RPCEndpoint(),
 			ObjectEndpoint:  network.ObjectEndpoint(),
+			BlobEndpoint:    network.BlobEndpoint(),
 			MessageEndpoint: network.MessagingEndpoint(),
 		},
 	}, account.Callbacks{

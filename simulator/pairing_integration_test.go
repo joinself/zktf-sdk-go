@@ -32,6 +32,7 @@ func messagingServer(t *testing.T, network *simulator.Network, paired chan<- *si
 			Network:         account.NetworkDevelopment,
 			RPCEndpoint:     network.RPCEndpoint(),
 			ObjectEndpoint:  network.ObjectEndpoint(),
+			BlobEndpoint:    network.BlobEndpoint(),
 			MessageEndpoint: network.MessagingEndpoint(),
 		},
 		PairingRoles: identity.KeyRoleMessaging | identity.KeyRoleAssertion,

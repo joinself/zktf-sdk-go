@@ -134,7 +134,7 @@ func TestAcquireEmailIsPresentedUnderThePairwiseIdentity(t *testing.T) {
 	registry := credential.NewTrustedIssuerRegistry()
 	registry.AddIssuer(identity.AddressZktf(issuer))
 	for _, kind := range []string{credential.TypeEmail, "BiometricAnchorCredential", "LivenessAndFacialComparisonCredential"} {
-		if err := registry.GrantAuthority(identity.AddressZktf(issuer), kind, time.Now().Add(-time.Hour), time.Time{}); err != nil {
+		if err := registry.GrantAuthority(identity.AddressZktf(issuer), kind, nil, time.Now().Add(-time.Hour), time.Time{}); err != nil {
 			t.Fatalf("grant authority: %v", err)
 		}
 	}

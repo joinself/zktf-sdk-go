@@ -41,6 +41,7 @@ type AccountConfig struct {
 	Network         Network
 	RPCEndpoint     string
 	ObjectEndpoint  string
+	BlobEndpoint    string
 	MessageEndpoint string
 	StoragePath     string
 	EncryptionKey   []byte
@@ -98,6 +99,7 @@ func (a *Account) Close() {
 func (a *Account) Configure(cfg AccountConfig, cb AccountCallbacks) error {
 	rpc := cstring(cfg.RPCEndpoint)
 	object := cstring(cfg.ObjectEndpoint)
+	blob := cstring(cfg.BlobEndpoint)
 	messaging := cstring(cfg.MessageEndpoint)
 	storage := cstring(cfg.StoragePath)
 	keyBuf, keyLen := cbytes(cfg.EncryptionKey)
@@ -111,6 +113,7 @@ func (a *Account) Configure(cfg AccountConfig, cb AccountCallbacks) error {
 		free(unsafe.Pointer(label))
 		free(unsafe.Pointer(rpc))
 		free(unsafe.Pointer(object))
+		free(unsafe.Pointer(blob))
 		free(unsafe.Pointer(messaging))
 		free(unsafe.Pointer(storage))
 		free(unsafe.Pointer(keyBuf))
@@ -118,7 +121,7 @@ func (a *Account) Configure(cfg AccountConfig, cb AccountCallbacks) error {
 
 	config := newAccountConfig(
 		cfg.Network,
-		rpc, object, messaging, storage,
+		rpc, object, blob, messaging, storage,
 		keyBuf, keyLen,
 		cfg.LogLevel,
 		cfg.DisableProcessHardening,

@@ -23,6 +23,7 @@ func signedFixtures(t *testing.T, issuerAddress func(*signing.PublicKey) *identi
 			Network:         account.NetworkPreview,
 			RPCEndpoint:     "http://127.0.0.1:1/",
 			ObjectEndpoint:  "http://127.0.0.1:1/",
+			BlobEndpoint:    "http://127.0.0.1:1/",
 			MessageEndpoint: "ws://127.0.0.1:1/",
 		},
 	}, account.Callbacks{})

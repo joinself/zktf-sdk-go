@@ -212,9 +212,9 @@ func NewDevice(network *Network, opts ...Option) *Device {
 // AttachDevice creates a device attached to a real, test-deployed backend at
 // the given endpoints. The device always uses test trust anchors, so it can
 // only interoperate with test networks — there is no way to target production.
-func AttachDevice(rpcEndpoint, objectEndpoint, messagingEndpoint string, opts ...Option) *Device {
+func AttachDevice(rpcEndpoint, objectEndpoint, blobEndpoint, messagingEndpoint string, opts ...Option) *Device {
 	o := collectOptions(opts)
-	return &Device{h: simffi.DeviceAttach(rpcEndpoint, objectEndpoint, messagingEndpoint, uint32(o.logLevel))}
+	return &Device{h: simffi.DeviceAttach(rpcEndpoint, objectEndpoint, blobEndpoint, messagingEndpoint, uint32(o.logLevel))}
 }
 
 // Expect registers an auto-response rule. Rules are evaluated in registration
