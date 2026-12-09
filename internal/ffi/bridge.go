@@ -91,6 +91,7 @@ var (
 var (
 	TokenOf                 func(any) *Token
 	ToToken                 func(*Token) any
+	TokenRequestOf          func(any) *TokenRequest
 	ObjectOf                func(any) *Object
 	ToObject                func(*Object) any
 	TrustedIssuerRegistryOf func(any) *TrustedIssuerRegistry

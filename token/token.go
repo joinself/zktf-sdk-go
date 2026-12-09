@@ -33,6 +33,9 @@ func init() {
 	ffi.ToToken = func(h *ffi.Token) any {
 		return &Token{h: h}
 	}
+	ffi.TokenRequestOf = func(o any) *ffi.TokenRequest {
+		return o.(*Request).h
+	}
 }
 
 // Decode decodes an encoded token.
@@ -75,4 +78,35 @@ func wrapSigningKey(k *ffi.SigningPublicKey) *signing.PublicKey {
 	}
 
 	return ffi.ToSigningPublicKey(k).(*signing.PublicKey)
+}
+
+type Request struct {
+	h *ffi.TokenRequest
+}
+
+type SendBuilder struct {
+	h *ffi.SendTokenBuilder
+}
+
+func NewSend() *SendBuilder {
+	return &SendBuilder{h: ffi.NewSendTokenBuilder()}
+}
+
+func (b *SendBuilder) ForAddress(address *signing.PublicKey) *SendBuilder {
+	b.h.ForAddress(ffi.SigningPublicKeyOf(address))
+	return b
+}
+
+func (b *SendBuilder) Expires(t time.Time) *SendBuilder {
+	b.h.Expires(t.Unix())
+	return b
+}
+
+func (b *SendBuilder) Finish() (*Request, error) {
+	r, err := b.h.Finish()
+	if err != nil {
+		return nil, err
+	}
+
+	return &Request{h: r}, nil
 }

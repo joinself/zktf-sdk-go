@@ -140,6 +140,16 @@ func (a *Account) TokenStore(tk *Token) error {
 	return status(C.zktf_account_token_store(a.ptr, tk.ptr))
 }
 
+func (a *Account) TokenIssue(request *TokenRequest) (*Token, error) {
+	defer runtime.KeepAlive(a)
+	defer runtime.KeepAlive(request)
+	var out *C.zktf_token
+	if err := status(C.zktf_account_token_issue(a.ptr, request.ptr, &out)); err != nil {
+		return nil, err
+	}
+	return newToken(out), nil
+}
+
 // CredentialExchange records a single credential exchanged with an address.
 type CredentialExchange struct {
 	ptr *C.zktf_credential_exchange

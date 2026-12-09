@@ -785,6 +785,15 @@ func (a *Account) TokenStore(tk *token.Token) error {
 	return a.h.TokenStore(ffi.TokenOf(tk))
 }
 
+func (a *Account) TokenIssue(request *token.Request) (*token.Token, error) {
+	tk, err := a.h.TokenIssue(ffi.TokenRequestOf(request))
+	if err != nil {
+		return nil, err
+	}
+
+	return ffi.ToToken(tk).(*token.Token), nil
+}
+
 const eventPollSlice = time.Second
 
 func (a *Account) EventPoll(ctx context.Context, max int) (*event.Batch, error) {

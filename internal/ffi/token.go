@@ -108,3 +108,54 @@ func (t *Token) Encode() ([]byte, error) {
 	}
 	return goBytesFromBuffer(buf), nil
 }
+
+type TokenRequest struct {
+	ptr *C.zktf_token_request
+}
+
+func newTokenRequest(ptr *C.zktf_token_request) *TokenRequest {
+	if ptr == nil {
+		return nil
+	}
+	r := &TokenRequest{ptr: ptr}
+	runtime.AddCleanup(r, func(ptr *C.zktf_token_request) {
+		C.zktf_token_request_destroy(ptr)
+	}, r.ptr)
+	return r
+}
+
+type SendTokenBuilder struct {
+	ptr *C.zktf_send_token_builder
+}
+
+func NewSendTokenBuilder() *SendTokenBuilder {
+	ptr := C.zktf_send_token_builder_init()
+	b := &SendTokenBuilder{ptr: ptr}
+	defer runtime.KeepAlive(b)
+	runtime.AddCleanup(b, func(ptr *C.zktf_send_token_builder) {
+		C.zktf_send_token_builder_destroy(ptr)
+	}, b.ptr)
+	return b
+}
+
+func (b *SendTokenBuilder) ForAddress(address *SigningPublicKey) *SendTokenBuilder {
+	defer runtime.KeepAlive(b)
+	defer runtime.KeepAlive(address)
+	C.zktf_send_token_builder_for_address(b.ptr, address.ptr)
+	return b
+}
+
+func (b *SendTokenBuilder) Expires(unix int64) *SendTokenBuilder {
+	defer runtime.KeepAlive(b)
+	C.zktf_send_token_builder_expires(b.ptr, C.int64_t(unix))
+	return b
+}
+
+func (b *SendTokenBuilder) Finish() (*TokenRequest, error) {
+	defer runtime.KeepAlive(b)
+	var out *C.zktf_token_request
+	if err := status(C.zktf_send_token_builder_finish(b.ptr, &out)); err != nil {
+		return nil, err
+	}
+	return newTokenRequest(out), nil
+}
