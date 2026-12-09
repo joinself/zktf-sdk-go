@@ -10,6 +10,7 @@ import (
 	"errors"
 	"runtime"
 	"sync"
+	"time"
 	"unsafe"
 )
 
@@ -396,6 +397,15 @@ func (d *Device) Register(counterparty []byte) error {
 	buf, length := cbytes(counterparty)
 	defer free(unsafe.Pointer(buf))
 	return status(C.zktf_sim_device_register(d.ptr, buf, length))
+}
+
+func (d *Device) Found(counterparty, invitation []byte, timeout time.Duration) error {
+	defer runtime.KeepAlive(d)
+	cp, cpLen := cbytes(counterparty)
+	defer free(unsafe.Pointer(cp))
+	inv, invLen := cbytes(invitation)
+	defer free(unsafe.Pointer(inv))
+	return status(C.zktf_sim_device_found(d.ptr, cp, cpLen, inv, invLen, C.uint64_t(timeout.Milliseconds())))
 }
 
 // Connect drives the pairwise connect workflow against counterparty (33-byte

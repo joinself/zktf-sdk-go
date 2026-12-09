@@ -255,6 +255,10 @@ func (d *Device) Register(counterparty *signing.PublicKey) error {
 	return d.h.Register(counterparty.Bytes())
 }
 
+func (d *Device) Found(counterparty *signing.PublicKey, invitation []byte, timeout time.Duration) error {
+	return d.h.Found(counterparty.Bytes(), invitation, timeout)
+}
+
 // Connect drives the pairwise connect workflow against counterparty. It blocks
 // until the workflow completes, is rejected, or times out.
 func (d *Device) Connect(counterparty *signing.PublicKey) error {
