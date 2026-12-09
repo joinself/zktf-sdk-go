@@ -16,7 +16,8 @@ type DiscoveryRequest struct {
 
 // DiscoveryRequestBuilder builds a discovery request.
 type DiscoveryRequestBuilder struct {
-	h *ffi.DiscoveryRequestBuilder
+	h   *ffi.DiscoveryRequestBuilder
+	err error
 }
 
 // DiscoveryResponse is a decoded discovery response.
@@ -103,6 +104,13 @@ func (b *DiscoveryRequestBuilder) KeyPackage(kp *crypto.KeyPackage) *DiscoveryRe
 	return b
 }
 
+func (b *DiscoveryRequestBuilder) SendToken(t *token.Token) *DiscoveryRequestBuilder {
+	if err := b.h.SendToken(ffi.TokenOf(t)); err != nil && b.err == nil {
+		b.err = err
+	}
+	return b
+}
+
 // Expires sets when the request expires.
 func (b *DiscoveryRequestBuilder) Expires(t time.Time) *DiscoveryRequestBuilder {
 	b.h.Expires(t.Unix())
@@ -111,6 +119,10 @@ func (b *DiscoveryRequestBuilder) Expires(t time.Time) *DiscoveryRequestBuilder 
 
 // Finish finalizes the discovery request, ready to send.
 func (b *DiscoveryRequestBuilder) Finish() (*Content, error) {
+	if b.err != nil {
+		return nil, b.err
+	}
+
 	c, err := b.h.Finish()
 	if err != nil {
 		return nil, err

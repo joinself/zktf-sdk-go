@@ -111,6 +111,12 @@ func (b *DiscoveryRequestBuilder) KeyPackage(kp *CryptoKeyPackage) *DiscoveryReq
 	return b
 }
 
+func (b *DiscoveryRequestBuilder) SendToken(tk *Token) error {
+	defer runtime.KeepAlive(b)
+	defer runtime.KeepAlive(tk)
+	return status(C.zktf_message_content_discovery_request_builder_send_token(b.ptr, tk.ptr))
+}
+
 // Expires sets the unix timestamp (seconds) the request expires.
 func (b *DiscoveryRequestBuilder) Expires(unix int64) *DiscoveryRequestBuilder {
 	defer runtime.KeepAlive(b)
