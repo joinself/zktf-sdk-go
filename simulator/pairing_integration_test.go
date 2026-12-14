@@ -35,7 +35,7 @@ func messagingServer(t *testing.T, network *simulator.Network, paired chan<- *si
 			BlobEndpoint:    network.BlobEndpoint(),
 			MessageEndpoint: network.MessagingEndpoint(),
 		},
-		PairingRoles: identity.KeyRoleMessaging | identity.KeyRoleAssertion,
+		PairingRoles: identity.KeyRoleMessaging | identity.KeyRoleAuthentication | identity.KeyRoleAssertion,
 		PairingLabel: "pairing-test",
 	}, account.Callbacks{
 		OnStatus: func(s *event.Status) {
