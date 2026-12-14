@@ -188,7 +188,9 @@ func TestPairingRolesOutsideThePairableSetAreRejected(t *testing.T) {
 	for _, roles := range []identity.KeyRole{
 		identity.KeyRoleVerification,
 		identity.KeyRoleDelegation,
-		identity.KeyRoleMessaging | identity.KeyRoleInvocation,
+		identity.KeyRoleMessaging,
+		identity.KeyRoleMessaging | identity.KeyRoleAssertion,
+		identity.KeyRoleMessaging | identity.KeyRoleAuthentication | identity.KeyRoleInvocation,
 	} {
 		_, err := account.New(account.Config{
 			StoragePath: ":memory:",
